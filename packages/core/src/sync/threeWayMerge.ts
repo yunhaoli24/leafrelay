@@ -1,22 +1,11 @@
 import { diff3Merge } from 'node-diff3';
+import { decodeText } from './decodeText';
 
-const textDecoder = new TextDecoder('utf-8', { fatal: true });
 const textEncoder = new TextEncoder();
 
 export interface TextMergeResult {
     status: 'merged' | 'conflict' | 'binary';
     content?: Uint8Array;
-}
-
-function decodeText(content: Uint8Array): string | undefined {
-    if (content.includes(0)) {
-        return undefined;
-    }
-    try {
-        return textDecoder.decode(content);
-    } catch {
-        return undefined;
-    }
 }
 
 function splitLines(content: string): string[] {

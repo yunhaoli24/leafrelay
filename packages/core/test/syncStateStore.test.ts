@@ -55,6 +55,22 @@ describe('FileSyncStateStore', () => {
         expect(restored).toEqual(state);
     });
 
+    it('round-trips a UTF-8 BOM in a text checkpoint without blocking later paths', async () => {
+        const root = await mkdtemp(join(tmpdir(), 'leafrelay-state-bom-'));
+        roots.push(root);
+        const state = createSyncState('overleaf://project', 1);
+        const csv = '\uFEFFname,value\r\na,1\r\n';
+        updateSyncCheckpoint(state, '/sample.csv', bytes(csv));
+        updateSyncCheckpoint(state, '/z.tex', bytes('other text\n'));
+
+        await new FileSyncStateStore(root, state.projectUri).save(state);
+        const restored = await new FileSyncStateStore(root, state.projectUri).load();
+
+        expect(restored?.files['/sample.csv']).toBe(key(csv));
+        expect(restored?.textBases['/sample.csv']).toBe(csv);
+        expect(restored?.textBases['/z.tex']).toBe('other text\n');
+    });
+
     it('rewrites only the record whose checkpoint changed', async () => {
         const root = await mkdtemp(join(tmpdir(), 'leafrelay-state-write-'));
         roots.push(root);
