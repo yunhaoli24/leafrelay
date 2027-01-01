@@ -43,6 +43,16 @@ describe('mergeText', () => {
         expect(decoder.decode(result.content)).toBe('ONE\r\nunchanged\r\nTWO');
     });
 
+    it('preserves a leading UTF-8 BOM when merging independent edits', () => {
+        const result = mergeText(
+            bytes('\uFEFFone\ntwo\nthree\n'),
+            bytes('\uFEFFONE\ntwo\nthree\n'),
+            bytes('\uFEFFone\ntwo\nTHREE\n'),
+        );
+
+        expect(result.content).toEqual(bytes('\uFEFFONE\ntwo\nTHREE\n'));
+    });
+
     it('keeps adjacent edits conservative', () => {
         const result = mergeText(bytes('one\ntwo\n'), bytes('ONE\ntwo\n'), bytes('one\nTWO\n'));
 

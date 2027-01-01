@@ -10,6 +10,10 @@ describe('describeContentChange', () => {
         ).toBe('lines 1, 4');
     });
 
+    it('reports a BOM-only change on the first line', () => {
+        expect(describeContentChange(bytes('one\n'), bytes('\uFEFFone\n'))).toBe('lines 1');
+    });
+
     it('reports additions, removals, and binary byte counts', () => {
         expect(describeContentChange(undefined, bytes('one\ntwo\n'))).toBe('added lines 1-2');
         expect(describeContentChange(bytes('one\ntwo\n'), undefined)).toBe('removed lines 1-2');

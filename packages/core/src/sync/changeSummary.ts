@@ -1,4 +1,5 @@
 import DiffMatchPatch from 'diff-match-patch';
+import { decodeText } from './decodeText';
 
 interface OffsetRange {
     oldStart: number;
@@ -10,22 +11,6 @@ interface OffsetRange {
 interface LineRange {
     start: number;
     end: number;
-}
-
-const decoder = new TextDecoder('utf-8', { fatal: true });
-
-function decode(content: Uint8Array | undefined): string | undefined {
-    if (content === undefined) {
-        return '';
-    }
-    if (content.includes(0)) {
-        return undefined;
-    }
-    try {
-        return decoder.decode(content);
-    } catch {
-        return undefined;
-    }
 }
 
 function lineStarts(content: string): number[] {
@@ -86,8 +71,8 @@ export function describeContentChange(
     if (before && after && Buffer.from(before).equals(Buffer.from(after))) {
         return undefined;
     }
-    const oldText = decode(before);
-    const newText = decode(after);
+    const oldText = before === undefined ? '' : decodeText(before);
+    const newText = after === undefined ? '' : decodeText(after);
     if (oldText === undefined || newText === undefined) {
         return `binary bytes ${before?.byteLength ?? 0} -> ${after?.byteLength ?? 0}`;
     }

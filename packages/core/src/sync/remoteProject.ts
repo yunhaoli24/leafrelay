@@ -11,6 +11,7 @@ import type {
     FolderEntity,
     ProjectEntity,
 } from '../core/projectTypes';
+import { decodeText } from './decodeText';
 
 export interface RemoteEntry {
     path: string;
@@ -33,17 +34,6 @@ function normalizePath(path: string): string {
         throw new Error(`Invalid project path: ${path}`);
     }
     return normalized;
-}
-
-function textContent(content: Uint8Array): string | undefined {
-    if (content.includes(0)) {
-        return undefined;
-    }
-    try {
-        return new TextDecoder('utf-8', { fatal: true }).decode(content);
-    } catch {
-        return undefined;
-    }
 }
 
 export class RemoteProject {
@@ -167,7 +157,7 @@ export class RemoteProject {
             await this.remove(normalized);
         }
         const { parent, name } = await this.ensureParent(normalized);
-        const text = textContent(content);
+        const text = decodeText(content);
         if (text !== undefined) {
             const created = await this.api.addDoc(this.identity, this.projectId, parent._id, name);
             if (created.type !== 'success' || !created.entity) {
@@ -230,7 +220,7 @@ export class RemoteProject {
     }
 
     private async writeDocument(entity: DocumentEntity, content: Uint8Array): Promise<void> {
-        const text = textContent(content);
+        const text = decodeText(content);
         if (text === undefined) {
             const path = this.idToPath.get(entity._id)!;
             await this.remove(path);
